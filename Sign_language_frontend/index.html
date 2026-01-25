@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign Language Recognition</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Montserrat&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono&display=swap');
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 20px;
+      background-color: #f7f1e1;
+      background-image: repeating-linear-gradient(
+        45deg,
+        #d7c9aa 0,
+        #d7c9aa 8px,
+        #f7f1e1 8px,
+        #f7f1e1 16px
+      );
+      font-family: 'Montserrat', sans-serif;
+      color: #7b6f5a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .main-container {
+      background-color: #ffffff;
+      padding: 32px 24px;
+      border-radius: 28px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      border: 1px solid #b4a48a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      max-width: 720px;
+      margin-top: 20px;
+      color: #3e3427;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: #5a4331;
+      margin-bottom: 28px;
+      letter-spacing: 3px;
+      text-align: center;
+      max-width: 600px;
+      width: 90%;
+      user-select: none;
+      text-transform: uppercase;
+      font-style: italic;
+    }
+
+    #webcam {
+      width: 100%;
+      max-width: 640px;
+      aspect-ratio: 4 / 3;
+      border-radius: 24px;
+      border: 6px solid #7b6f5a;
+      background-color: #f7f1e1;
+      box-shadow: 0 14px 28px rgba(123, 111, 90, 0.3);
+      object-fit: cover;
+      transition: all 0.3s ease;
+    }
+
+    #webcam:hover {
+      box-shadow: 0 24px 48px rgba(123, 111, 90, 0.55);
+      transform: scale(1.04);
+    }
+
+    .prediction-box {
+      margin-top: 30px;
+      padding: 22px 0 14px 0;
+      width: 100%;
+      max-width: 640px;
+      border-bottom: 3px solid #a8977e;
+      color: #3e3427;
+      font-weight: 600;
+      font-size: 1.35rem;
+      text-align: center;
+      user-select: none;
+      font-family: 'Montserrat', sans-serif;
+      letter-spacing: 1.2px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .prediction-label {
+      font-weight: 700;
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+      letter-spacing: 2.4px;
+      text-transform: uppercase;
+      color: #4b3a29;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .prediction-result {
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: #4b3a29;
+      letter-spacing: 0.3px;
+    }
+
+    .confidence {
+      font-size: 1rem;
+      color: #7b6f5a;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .status {
+      font-style: italic;
+      font-weight: 600;
+      color: #5a4a39;
+      margin-left: 6px;
+    }
+
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      background-color: #7b6f5a;
+      color: #f7f1e1;
+      border: none;
+      border-radius: 25px;
+      font-weight: 600;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(123, 111, 90, 0.3);
+      transition: all 0.3s ease;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background-color: #665e4a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(123, 111, 90, 0.4);
+    }
+
+    .btn:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .btn.primary {
+      background-color: #4a7c59;
+    }
+
+    .btn.primary:hover {
+      background-color: #3d6b4a;
+    }
+
+    .btn.danger {
+      background-color: #d32f2f;
+    }
+
+    .btn.danger:hover {
+      background-color: #b71c1c;
+    }
+
+    canvas {
+      display: none;
+    }
+
+    #fullscreenBtn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 28px;
+      background-color: #7b6f5a;
+      color: #f7f1e1;
+      border: none;
+      border-radius: 32px;
+      font-weight: 700;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      box-shadow: 0 7px 20px rgba(123, 111, 90, 0.65);
+      transition: all 0.3s ease;
+      user-select: none;
+      z-index: 1000;
+    }
+
+    #fullscreenBtn:hover {
+      background-color: #665e4a;
+      transform: translateY(-2px);
+    }
+
+    #clock {
+      position: fixed;
+      top: 70px;
+      left: 20px;
+      font-family: 'Roboto Mono', monospace;
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: #7b6f5a;
+      user-select: none;
+      z-index: 1000;
+      letter-spacing: 3px;
+      text-align: center;
+      text-shadow: 1px 1px 3px rgba(123, 111, 90, 0.25);
+    }
+
+    .system-status {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: rgba(255, 255, 255, 0.95);
+      padding: 10px 20px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #7b6f5a;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      z-index: 1000;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .status-online {
+      background-color: #4caf50;
+    }
+
+    .status-offline {
+      background-color: #f44336;
+    }
+
+    @media (max-width: 700px) {
+      h1 {
+        font-size: 1.6rem;
+        letter-spacing: 2.5px;
+      }
+
+      #webcam {
+        max-width: 90vw;
+      }
+
+      .prediction-box {
+        max-width: 90vw;
+        font-size: 1.15rem;
+      }
+
+      .prediction-label {
+        font-size: 1.5rem;
+        letter-spacing: 1.8px;
+      }
+
+      .prediction-result {
+        font-size: 1.3rem;
+      }
+
+      .main-container {
+        padding: 24px 16px;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .btn {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <button id="fullscreenBtn" title="Toggle Fullscreen">Fullscreen</button>
+  <div id="clock"></div>
+  <div class="system-status" id="systemStatus">
+    <span class="status-indicator status-offline" id="statusIndicator"></span>
+    <span id="statusText">Connecting to backend...</span>
+  </div>
+
+  <div class="main-container">
+    <h1>Sign Language Recognition</h1>
+
+    <video id="webcam" autoplay playsinline muted></video>
+    <canvas id="canvas"></canvas>
+
+    <div class="prediction-box">
+      <div class="prediction-label">Prediction:</div>
+      <div class="prediction-result" id="prediction">
+        Ready for sign language recognition <span class="status">waiting</span>
+      </div>
+      <!--<div class="confidence" id="confidence"></div>-->
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="startBtn">Start Recognition</button>
+      <button class="btn" id="stopBtn" disabled>Stop Recognition</button>
+      <button class="btn" id="retryCameraBtn" onclick="retryCamera()" style="background-color: #ff9800;">Retry Camera</button>
+      <button class="btn" id="backBtn" onclick="goToDashboard()">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const predictionText = document.getElementById('prediction');
+    /*const confidenceText = document.getElementById('confidence');*/
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const clockEl = document.getElementById('clock');
+    const statusIndicator = document.getElementById('statusIndicator');
+    const statusText = document.getElementById('statusText');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    let recognitionInterval = null;
+    let isRecognitionActive = false;
+    let backendStatus = false;
+
+    // Backend API endpoints
+    const API_BASE = 'http://localhost:5000/api';
+    
+    async function checkBackendStatus() {
+      try {
+        const response = await fetch(`${API_BASE}/status`);
+        const data = await response.json();
+        
+        if (response.ok) {
+          backendStatus = data.model_loaded;
+          statusIndicator.className = 'status-indicator status-online';
+          statusText.textContent = `Backend Online (${data.num_classes} classes)`;
+          return true;
+        } else {
+          throw new Error('Backend not responding');
+        }
+      } catch (error) {
+        backendStatus = false;
+        statusIndicator.className = 'status-indicator status-offline';
+        statusText.textContent = 'Backend Offline';
+        return false;
+      }
+    }
+
+    async function enableCamera() {
+      try {
+        // Check if camera is supported
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error('Camera not supported in this browser');
+        }
+
+        // Request camera access with specific constraints
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            width: { ideal: 640 },
+            height: { ideal: 480 },
+            facingMode: 'user'
+          } 
+        });
+        
+        video.srcObject = stream;
+        
+        // Wait for video to be ready
+        return new Promise((resolve) => {
+          video.onloadedmetadata = () => {
+            console.log('Camera enabled successfully');
+            resolve();
+          };
+        });
+        
+      } catch (error) {
+        console.error('Camera access error:', error);
+        
+        let errorMessage = 'Camera access failed';
+        
+        if (error.name === 'NotAllowedError') {
+          errorMessage = 'Camera permission denied. Please allow camera access and refresh the page.';
+        } else if (error.name === 'NotFoundError') {
+          errorMessage = 'No camera found. Please connect a camera and refresh the page.';
+        } else if (error.name === 'NotSupportedError') {
+          errorMessage = 'Camera not supported in this browser. Please use Chrome, Firefox, or Safari.';
+        } else if (error.name === 'NotReadableError') {
+          errorMessage = 'Camera is already in use by another application.';
+        } else {
+          errorMessage = `Camera error: ${error.message}`;
+        }
+        
+        // Show error in the prediction area
+        predictionText.innerHTML = `<span style="color: #d32f2f;">${errorMessage}</span> <span class="status">error</span>`;
+        //confidenceText.textContent = 'Please check camera permissions and refresh';
+        
+        // Also show alert for immediate attention
+        alert(errorMessage);
+        throw error;
+      }
+    }
+
+    async function captureAndPredict() {
+      if (!backendStatus) {
+        predictionText.innerHTML = 'Backend not available <span class="status">offline</span>';
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      try {
+        // Convert canvas to base64
+        const imageData = canvas.toDataURL('image/jpeg', 0.8);
+        
+        // Send to backend
+        const response = await fetch(`${API_BASE}/predict`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ image_data: imageData })
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          predictionText.textContent = data.prediction;
+          //confidenceText.textContent = `Confidence: ${(data.confidence * 100).toFixed(1)}%`;
+        } else {
+          const errorData = await response.json();
+          predictionText.innerHTML = `Error: ${errorData.error} <span class="status">failed</span>`;
+          //confidenceText.textContent = '';
+        }
+      } catch (error) {
+        console.error('Prediction error:', error);
+        predictionText.innerHTML = 'Network error <span class="status">failed</span>';
+        confidenceText.textContent = '';
+      }
+    }
+
+    function startRecognition() {
+      if (!isRecognitionActive) {
+        isRecognitionActive = true;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        recognitionInterval = setInterval(captureAndPredict, 2000); // Every 2 seconds
+        predictionText.innerHTML = 'Recognition active <span class="status">running</span>';
+      }
+    }
+
+    function stopRecognition() {
+      if (isRecognitionActive) {
+        isRecognitionActive = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        if (recognitionInterval) {
+          clearInterval(recognitionInterval);
+          recognitionInterval = null;
+        }
+        predictionText.innerHTML = 'Recognition stopped <span class="status">idle</span>';
+        //confidenceText.textContent = '';
+      }
+    }
+
+    function goToDashboard() {
+  window.location.href = '/dashboard';
+}
+
+    async function retryCamera() {
+      try {
+        predictionText.innerHTML = 'Retrying camera access... <span class="status">connecting</span>';
+        //confidenceText.textContent = '';
+        
+        // Stop any existing stream
+        if (video.srcObject) {
+          const tracks = video.srcObject.getTracks();
+          tracks.forEach(track => track.stop());
+        }
+        
+        await enableCamera();
+        predictionText.innerHTML = 'Camera ready <span class="status">ready</span>';
+        //confidenceText.textContent = 'Click "Start Recognition" to begin';
+        
+      } catch (error) {
+        console.error('Camera retry failed:', error);
+        predictionText.innerHTML = '<span style="color: #d32f2f;">Camera retry failed</span> <span class="status">error</span>';
+        //confidenceText.textContent = 'Please check camera permissions and try again';
+      }
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window)) return;
+      const utterance = new SpeechSynthesisUtterance(text);
+      speechSynthesis.cancel();
+      speechSynthesis.speak(utterance);
+    }
+
+    function startClock() {
+      function updateClock() {
+        const now = new Date();
+        const hrs = now.getHours().toString().padStart(2, '0');
+        const mins = now.getMinutes().toString().padStart(2, '0');
+        const secs = now.getSeconds().toString().padStart(2, '0');
+        clockEl.textContent = `${hrs}:${mins}:${secs}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startRecognition);
+    stopBtn.addEventListener('click', stopRecognition);
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+
+    // Initialize
+    window.onload = async () => {
+      startClock();
+      
+      // Check backend status periodically
+      await checkBackendStatus();
+      setInterval(checkBackendStatus, 10000); // Check every 10 seconds
+      
+      // Try to enable camera
+      try {
+        await enableCamera();
+        predictionText.innerHTML = 'Camera ready <span class="status">ready</span>';
+        //confidenceText.textContent = 'Click "Start Recognition" to begin';
+        speak("Sign language recognition ready");
+      } catch (error) {
+        console.error('Initial camera setup failed:', error);
+        predictionText.innerHTML = '<span style="color: #d32f2f;">Camera access failed</span> <span class="status">error</span>';
+        //confidenceText.textContent = 'Click "Retry Camera" to try again';
+        speak("Camera access failed. Please check permissions.");
+      }
+    };
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
