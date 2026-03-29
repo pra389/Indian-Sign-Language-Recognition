@@ -34,7 +34,7 @@ Built to make communication more accessible for the hearing-impaired community.
 
 ![Training Accuracy and Loss](training_curve.png)
 
-> **How to add this:** Rename your graph image to `training_curve.png` and place it in the root of this repository.
+
 
 ---
 
