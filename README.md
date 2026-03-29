@@ -1,221 +1,138 @@
-# Sign Language Recognition System
+# Indian Sign Language Recognition System
 
-A complete integrated system for real-time sign language recognition using deep learning and computer vision.
-
-## 🚀 Features
-
-- **Real-time Recognition**: Live webcam-based sign language recognition
-- **Model Training**: Integrated training pipeline with progress tracking
-- **Data Preprocessing**: Automated data augmentation and normalization
-- **Video Processing**: Convert video datasets to frames for training
-- **Web Interface**: Beautiful, responsive web UI for easy interaction
-- **API Backend**: RESTful API for model inference and training
-- **Multi-class Support**: Supports multiple sign language classes
-
-## 📁 Project Structure
-
-```
-sign_lang/
-├── app.py                          # Main Flask backend server
-├── train.py                        # Model training script
-├── test.py                         # Model testing script
-├── data_preprocess.py              # Data preprocessing and augmentation
-├── video_to_frames.py              # Video to frames conversion
-├── requirements.txt                # Python dependencies
-├── README.md                       # This file
-├── dataset_split/                  # Training/validation split
-│   ├── train/                      # Training data
-│   └── val/                        # Validation data
-├── framedata/                      # Original structured frames
-├── framedata_flattened/            # Processed flattened data
-├── predict/                        # Test images for prediction
-├── video_data/                     # Original video dataset
-└── Sign language frontend/         # Web interface
-    ├── index.html                  # Main application page
-    ├── app.js                      # Frontend JavaScript
-    ├── style.css                   # Styling
-    └── dashboard.html              # Dashboard page
-```
-
-## 🛠️ Installation
-
-### Prerequisites
-
-- Python 3.8 or higher
-- CUDA-compatible GPU (optional, for faster training)
-- Webcam for real-time recognition
-
-### Setup
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd sign_lang
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Prepare your dataset**
-   - Place your video dataset in the `video_data/` directory
-   - Organize videos by class: `video_data/Class1/video1.mp4`
-   - Or place pre-processed frames in `framedata/` directory
-
-## 🎯 Usage
-
-### Quick Start
-
-1. **Start the backend server**
-   ```bash
-   python app.py
-   ```
-
-2. **Open your browser**
-   - Navigate to `http://localhost:5000`
-   - The web interface will automatically load
-
-3. **Use the system**
-   - Click "Let's Begin" to start sign language recognition
-   - Allow camera access when prompted
-   - Click "Start Recognition" for real-time sign language recognition
-
-### Step-by-Step Workflow
-
-#### 1. Video to Frames Conversion (if needed)
-If you have video data, convert it to frames first:
-```bash
-python video_to_frames.py --input video_data --output framedata --frame-rate 1 --max-frames 100
-```
-
-#### 2. Data Preprocessing (if needed)
-Preprocess and augment the frames:
-```bash
-python data_preprocess.py
-```
-
-#### 3. Automatic Training
-The system automatically trains the model when needed:
-```bash
-python auto_train.py
-```
-
-#### 4. Real-time Recognition
-Use the web interface for live recognition.
-
-## 🌐 Web Interface
-
-The web interface provides:
-
-- **Dashboard**: Beautiful landing page with system introduction
-- **Real-time Recognition**: Live webcam feed with instant predictions
-- **System Status**: Monitor backend connectivity and model status
-- **Responsive Design**: Works on desktop and mobile devices
-- **Fullscreen Mode**: Immersive recognition experience
-- **Easy Navigation**: Simple two-page interface
-
-### API Endpoints
-
-- `GET /api/status` - Get system status
-- `GET /api/classes` - Get available classes
-- `POST /api/predict` - Predict sign from image
-- `POST /api/train` - Start model training
-- `GET /api/training-progress` - Get training progress
-- `POST /api/test` - Run model testing
-- `POST /api/preprocess` - Run data preprocessing
-
-## 🧠 Model Architecture
-
-The system uses a ResNet-18 architecture with:
-- Pre-trained ImageNet weights
-- Custom final layer for sign language classes
-- Data augmentation (rotation, flip, color jitter)
-- Batch normalization and dropout for regularization
-
-## 📊 Performance
-
-- **Training**: ~120 epochs with early stopping
-- **Inference**: Real-time (2 FPS) with webcam
-- **Accuracy**: Varies by dataset size and quality
-- **Memory**: ~2GB RAM, ~1GB VRAM (with GPU)
-
-## 🔧 Configuration
-
-### Training Parameters
-- Batch size: 64
-- Learning rate: 0.001
-- Epochs: 120
-- Image size: 128x128
-- Optimizer: Adam with weight decay
-
-### Data Augmentation
-- Random horizontal flip
-- Random rotation (±15°)
-- Color jitter (brightness, contrast, saturation)
-- Random shift (±10 pixels)
-
-## 🐛 Troubleshooting
-
-### Common Issues
-
-1. **CUDA out of memory**
-   - Reduce batch size in `train.py`
-   - Use CPU training: `device = torch.device('cpu')`
-
-2. **Webcam not working**
-   - Check browser permissions
-   - Try different browsers (Chrome recommended)
-
-3. **Model not loading**
-   - Ensure `best_model.pth` exists
-   - Check class names match training data
-
-4. **Backend connection failed**
-   - Verify Flask server is running
-   - Check port 5000 is available
-   - Disable firewall if needed
-
-### Debug Mode
-
-Run with debug logging:
-```bash
-python app.py --debug
-```
-
-## 📈 Monitoring
-
-- Training progress is logged to console
-- Model performance metrics are displayed
-- System status is shown in web interface
-- Error messages are logged with timestamps
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- PyTorch team for the deep learning framework
-- OpenCV for computer vision capabilities
-- Flask for the web framework
-- The sign language community for datasets and feedback
-
-## 📞 Support
-
-For questions and support:
-- Create an issue on GitHub
-- Check the troubleshooting section
-- Review the documentation
+Real-time word-level Indian Sign Language recognition using deep learning and computer vision.
 
 ---
 
-**Happy Sign Language Recognition! 🤟** 
+## Overview
+
+This system recognises Indian Sign Language gestures in real time using a fine-tuned ResNet-18 model. It supports 82 ISL word classes and runs directly through a webcam, with predictions served via a Flask REST API and displayed on a web interface.
+
+Built to make communication more accessible for the hearing-impaired community.
+
+---
+
+## Demo
+
+> 📹 **Demo video coming soon** — recording in progress.
+> 
+> To run it locally, follow the setup steps below.
+
+---
+
+## Results
+
+| Metric | Value |
+|---|---|
+| Model | ResNet-18 (fine-tuned) |
+| Classes | 82 ISL word classes |
+| Training epochs | ~120 (with early stopping) |
+| Accuracy | ~81% |
+| Inference speed | Real-time (~2 FPS on CPU) |
+
+### Training Curve
+
+![Training Accuracy and Loss](training_curve.png)
+
+> **How to add this:** Rename your graph image to `training_curve.png` and place it in the root of this repository.
+
+---
+
+## How It Works
+
+1. **Data collection** — ISL gesture videos collected per class
+2. **Frame extraction** — `video_to_frames.py` converts videos into image frames
+3. **Preprocessing** — `data_preprocess.py` applies augmentation (flip, rotation, colour jitter) and splits data into train/val
+4. **Training** — ResNet-18 pretrained on ImageNet, final layer replaced for 82-class classification, trained with Adam optimizer
+5. **Inference** — Flask API receives webcam frames, runs model prediction, returns class label to the web frontend in real time
+
+---
+
+## Project Structure
+
+```
+├── app.py                  # Flask backend — REST API for inference
+├── train.py                # Model training script
+├── data_preprocess.py      # Augmentation and train/val split
+├── video_to_frames.py      # Convert video dataset to frames
+├── class_names.json        # 82 ISL class labels
+├── Best_Model_.pth         # Trained model weights
+├── requirements.txt        # Dependencies
+└── Sign_language_frontend/ # Web UI (HTML, CSS, JS)
+```
+
+---
+
+## Tech Stack
+
+- **Deep Learning:** PyTorch, torchvision (ResNet-18)
+- **Computer Vision:** OpenCV
+- **Backend:** Flask (REST API)
+- **Frontend:** HTML, CSS, JavaScript
+- **Data:** Custom ISL video dataset, frame-extracted and augmented
+
+---
+
+## Setup & Run
+
+### Prerequisites
+- Python 3.8+
+- Webcam
+- GPU optional (CPU works for inference)
+
+### Installation
+
+```bash
+git clone https://github.com/SArora2712/Indian-Sign-Language-recognition-by-WORD.git
+cd Indian-Sign-Language-recognition-by-WORD
+pip install -r requirements.txt
+```
+
+### Run the app
+
+```bash
+python app.py
+```
+
+Open your browser at `http://localhost:5000`, allow camera access, and click **Start Recognition**.
+
+---
+
+---
+
+## Model Architecture
+
+- Base: **ResNet-18** pretrained on ImageNet
+- Final fully connected layer replaced: `512 → 82 classes`
+- Regularisation: Batch normalisation + Dropout
+- Optimiser: Adam (`lr=0.001`, weight decay enabled)
+- Image size: 128×128
+- Batch size: 64
+
+---
+
+## What I Learned
+
+- How transfer learning dramatically reduces training time on custom datasets
+- Building a full ML pipeline from raw video data to a deployed web app
+- Handling class imbalance and augmentation strategies for gesture data
+- Connecting a PyTorch model to a live REST API with Flask
+
+---
+
+## Future Improvements
+
+- [ ] Deploy live on Hugging Face Spaces or Render
+- [ ] Expand dataset to improve accuracy beyond 81%
+- [ ] Add sentence-level ISL recognition (currently word-level only)
+- [ ] Explore lightweight models (MobileNet) for mobile deployment
+
+---
+
+## Author
+
+**Sukhman Arora**
+B.Tech CSE, Amity University Punjab | 2027
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat&logo=linkedin)](www.linkedin.com/in/sukhman-arora-45b5272b6)
+[![GitHub](https://img.shields.io/badge/GitHub-SArora2712-black?style=flat&logo=github)](https://github.com/SArora2712)
