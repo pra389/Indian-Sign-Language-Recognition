@@ -133,6 +133,7 @@ Open your browser at `http://localhost:5000`, allow camera access, and click **S
 
 **Sukhman Arora**
 B.Tech CSE, Amity University Punjab | 2027
-
+**Pratham Gupta
+B.Tech CSE, Amity University Punjab | 2027**
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?style=flat&logo=linkedin)](www.linkedin.com/in/sukhman-arora-45b5272b6)
 [![GitHub](https://img.shields.io/badge/GitHub-SArora2712-black?style=flat&logo=github)](https://github.com/SArora2712)
